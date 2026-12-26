@@ -27,6 +27,11 @@
       --deb-fg: #0369a1;
       --cred-bg: #f3e8ff;
       --cred-fg: #7e22ce;
+      --warn-bg: #fef3c7;
+      --warn-fg: #b45309;
+      --warn-border: #fcd34d;
+      --ok-bg: #dcfce7;
+      --ok-fg: #15803d;
     }
     [data-theme="dark"] {
       --bg: #0e1116;
@@ -47,6 +52,11 @@
       --deb-fg: #7dd3fc;
       --cred-bg: #2e1065;
       --cred-fg: #d8b4fe;
+      --warn-bg: #3b2606;
+      --warn-fg: #fbbf24;
+      --warn-border: #78350f;
+      --ok-bg: #052e16;
+      --ok-fg: #4ade80;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -151,6 +161,43 @@
     .pay-badge:hover { opacity: 0.85; }
     .pay-debito { background: var(--deb-bg); color: var(--deb-fg); }
     .pay-credito { background: var(--cred-bg); color: var(--cred-fg); }
+    .cut-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .cut-pill:hover { opacity: 0.85; }
+    .goal-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 12.5px;
+    }
+    .goal-banner.goal-ok {
+      border-color: var(--success);
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+    .goal-text { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+    .row-item { padding: 8px 14px; border-top: 1px solid var(--border-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .val-wrap { position: relative; width: 108px; flex-shrink: 0; }
     @media (min-width: 640px) { .val-wrap { width: 122px; } }
     .val-prefix { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
@@ -249,6 +296,17 @@
           <div id="m-delta" class="card-foot tabular" style="font-weight:500;"></div>
         </div>
       </section>
+
+      <!-- Savings Goal Alert Banner -->
+      <div id="goal-banner" class="goal-banner hidden">
+        <div class="goal-text">
+          <span id="goal-icon" style="font-size:15px;">⚠️</span>
+          <span id="goal-msg"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-apply-cuts-year" type="button" class="btn" style="font-size:11.5px;padding:5px 10px;">Aplicar cortes no ano</button>
+        </div>
+      </div>
 
       <!-- Add Form -->
       <form id="add-form" class="card add-form hidden">
@@ -630,6 +688,40 @@
 
         document.getElementById('btn-prev-month').disabled = idx === 0;
         document.getElementById('btn-next-month').disabled = idx === 11;
+
+        // Update Savings Goal Banner
+        const banner = document.getElementById('goal-banner');
+        const metaGoal = Number(state.metaEconomia) || 0;
+        if (metaGoal > 0) {
+          const m = state.months[idx];
+          const baseSalary = idx >= 2 ? s.income : (Number(state.months[2]?.income) || 10436);
+          const recurringTotal = s.debitoTotal + s.creditoMes;
+          const recurringSurplus = baseSalary - recurringTotal;
+          const missing = Math.max(0, metaGoal - recurringSurplus);
+          const pendingCuts = m.items.filter(it => it.active && it.cutTarget !== undefined && (Number(it.val) || 0) > it.cutTarget);
+          const potentialSave = pendingCuts.reduce((acc, it) => acc + ((Number(it.val) || 0) - it.cutTarget), 0);
+
+          banner.classList.remove('hidden');
+          const applyBtn = document.getElementById('btn-apply-cuts-year');
+          if (missing <= 0) {
+            banner.classList.add('goal-ok');
+            document.getElementById('goal-icon').textContent = '✅';
+            document.getElementById('goal-msg').innerHTML =
+              `<strong>Meta de economizar ${brl(metaGoal)}/mês atingida!</strong> No ritmo deste mês sobram <strong class="tabular">${brl(recurringSurplus)}/mês</strong> do salário.`;
+            applyBtn.classList.add('hidden');
+          } else {
+            banner.classList.remove('goal-ok');
+            document.getElementById('goal-icon').textContent = '⚠️';
+            document.getElementById('goal-msg').innerHTML =
+              `<strong>Meta: economizar ${brl(metaGoal)}/mês</strong> — faltam <strong class="tabular">${brl(missing)}/mês</strong> em cortes. ` +
+              (pendingCuts.length
+                ? `Itens com alerta <strong>⚠️</strong> abaixo somam <strong class="tabular">${brl(potentialSave)}/mês</strong> de economia sugerida (clique no alerta para aplicar).`
+                : 'Ajuste seus gastos abaixo para chegar na meta.');
+            applyBtn.classList.toggle('hidden', pendingCuts.length === 0);
+          }
+        } else {
+          banner.classList.add('hidden');
+        }
       }
 
       function renderMonthView() {
@@ -660,10 +752,14 @@
               ${rows.map(it => {
                 const isFatura = it.group === 'fatura' || it.pay === 'fatura';
                 const isCred = it.pay === 'credito';
+                const hasCut = it.active && it.cutTarget !== undefined && (Number(it.val) || 0) > it.cutTarget;
+                const cutDiff = hasCut ? ((Number(it.val) || 0) - it.cutTarget) : 0;
+                const cutLabel = it.cutTarget === 0 ? '⚠️ Pausar' : `⚠️ Meta ${brl(it.cutTarget)}`;
                 return `
                 <div class="row-item ${it.active ? '' : 'row-off'}" data-id="${esc(it.id)}">
                   <input type="checkbox" class="chk inp-active" ${it.active ? 'checked' : ''} aria-label="Ativar gasto" />
                   <input type="text" class="name-input" value="${esc(it.name)}" aria-label="Nome do gasto" />
+                  ${hasCut ? `<button type="button" class="cut-pill btn-cut" title="Sugestão para bater a meta de R$ 3.000/mês: reduzir para ${brl(it.cutTarget)} (economiza ${brl(cutDiff)}/mês). Clique para aplicar neste mês.">${cutLabel}</button>` : ''}
                   ${!isFatura ? `<button type="button" class="pay-badge ${isCred ? 'pay-credito' : 'pay-debito'} btn-pay" title="Clique para alternar entre Débito (este mês) e Crédito (próximo mês)">${isCred ? 'Crédito' : 'Débito'}</button>` : ''}
                   <div class="val-wrap">
                     <span class="val-prefix">R$</span>
@@ -697,10 +793,19 @@
 
           row.querySelector('.inp-active').addEventListener('change', e => {
             item.active = e.target.checked;
-            row.classList.toggle('row-off', !item.active);
-            updateMonthSummary(computeYear());
             scheduleSave();
+            renderMonthView();
           });
+
+          const cutBtn = row.querySelector('.btn-cut');
+          if (cutBtn) {
+            cutBtn.addEventListener('click', () => {
+              item.val = item.cutTarget;
+              scheduleSave();
+              renderMonthView();
+              toast(`"${item.name}" ajustado para ${brl(item.cutTarget)} (use → para replicar até Dez)`);
+            });
+          }
 
           row.querySelector('.name-input').addEventListener('input', e => {
             item.name = e.target.value;
@@ -721,6 +826,10 @@
 
           row.querySelector('.inp-val').addEventListener('input', e => {
             item.val = parseFloat(e.target.value) || 0;
+            const cutPill = row.querySelector('.btn-cut');
+            if (cutPill && item.cutTarget !== undefined) {
+              cutPill.classList.toggle('hidden', item.val <= item.cutTarget);
+            }
             updateMonthSummary(computeYear());
             scheduleSave();
           });
@@ -881,6 +990,23 @@
         } finally {
           btn.disabled = false;
           btn.textContent = 'Entrar';
+        }
+      });
+
+      document.getElementById('btn-apply-cuts-year').addEventListener('click', () => {
+        let changed = 0;
+        for (const m of state.months) {
+          for (const it of m.items) {
+            if (it.active && it.cutTarget !== undefined && (Number(it.val) || 0) > it.cutTarget) {
+              it.val = it.cutTarget;
+              changed++;
+            }
+          }
+        }
+        if (changed > 0) {
+          scheduleSave();
+          renderMonthView();
+          toast('Sugestões de corte aplicadas nos 12 meses! (Resetar desfaz)');
         }
       });
 
