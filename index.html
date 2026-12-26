@@ -133,7 +133,7 @@
     /* Add Form */
     .add-form { border-color: var(--primary); }
     .add-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    @media (min-width: 640px) { .add-grid { grid-template-columns: 4fr 3fr 2.5fr 2.5fr; align-items: end; } }
+    @media (min-width: 640px) { .add-grid { grid-template-columns: 3.5fr 2.2fr 2.3fr 2fr 2fr; align-items: end; } }
     .add-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 
     /* Group Sections */
@@ -197,6 +197,62 @@
       color: var(--ok-fg);
     }
     .goal-text { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+    .cat-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .cat-pill:hover { background: var(--surface); color: var(--fg); }
+    .cat-pill.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+    .cat-pill .cat-sum { opacity: 0.78; font-weight: 600; }
+    .cat-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      outline: none;
+      max-width: 124px;
+    }
+    .cat-select:focus { border-color: var(--primary); color: var(--fg); }
+    .filter-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
     .row-item { padding: 8px 14px; border-top: 1px solid var(--border-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .val-wrap { position: relative; width: 108px; flex-shrink: 0; }
     @media (min-width: 640px) { .val-wrap { width: 122px; } }
@@ -325,6 +381,20 @@
             </select>
           </div>
           <div>
+            <label class="field-label" for="new-cat">Categoria</label>
+            <select id="new-cat" class="input input-sm">
+              <option value="mercado">🛒 Mercado</option>
+              <option value="delivery">🍔 Delivery / Fora</option>
+              <option value="casa">🏠 Casa</option>
+              <option value="transporte">🚗 Transporte</option>
+              <option value="pets">🐾 Pets</option>
+              <option value="educacao">📚 Educação</option>
+              <option value="saude">💪 Saúde</option>
+              <option value="beleza">✨ Beleza</option>
+              <option value="outros" selected>📌 Outros</option>
+            </select>
+          </div>
+          <div>
             <label class="field-label" for="new-pay">Pagamento</label>
             <select id="new-pay" class="input input-sm">
               <option value="debito">Débito (este mês)</option>
@@ -347,6 +417,10 @@
           </div>
         </div>
       </form>
+
+      <!-- Category Filter Bar -->
+      <div id="cat-bar" class="cat-bar" aria-label="Filtrar por categoria"></div>
+      <div id="filter-summary" class="filter-summary hidden"></div>
 
       <div id="month-sections" class="stack"></div>
 
@@ -439,10 +513,93 @@
       const GROUP_IDS = ['fatura', 'p1', 'fixas', 'p2'];
       const DEFAULT_GROUP_LABELS = { fatura: 'Fatura & Parcelas', p1: 'Grupo 1', fixas: 'Fixas', p2: 'Grupo 2' };
 
+      const CATEGORIES = [
+        { id: 'mercado', label: '🛒 Mercado' },
+        { id: 'delivery', label: '🍔 Delivery / Fora' },
+        { id: 'casa', label: '🏠 Casa' },
+        { id: 'transporte', label: '🚗 Transporte' },
+        { id: 'pets', label: '🐾 Pets' },
+        { id: 'educacao', label: '📚 Educação' },
+        { id: 'saude', label: '💪 Saúde' },
+        { id: 'beleza', label: '✨ Beleza' },
+        { id: 'outros', label: '📌 Outros' }
+      ];
+
       let token = '';
       let state = null;
+      let activeCatFilter = 'all'; // 'all' | 'comida' | category id
       let saveTimer = null;
       let confirmReset = false;
+
+      function itemMatchesCat(it, filter) {
+        if (filter === 'all') return true;
+        if (filter === 'comida') return it.cat === 'mercado' || it.cat === 'delivery';
+        return (it.cat || 'outros') === filter;
+      }
+
+      function renderCatBar() {
+        const idx = state.selected;
+        if (idx === 'ano') return;
+        const m = state.months[idx];
+        const bar = document.getElementById('cat-bar');
+        const sumBox = document.getElementById('filter-summary');
+
+        const totals = {};
+        let budgetTotal = 0;
+        for (const it of m.items) {
+          if (!it.active || it.group === 'fatura' || it.pay === 'fatura') continue;
+          const v = Number(it.val) || 0;
+          const c = it.cat || 'outros';
+          totals[c] = (totals[c] || 0) + v;
+          budgetTotal += v;
+        }
+        const comidaTotal = (totals.mercado || 0) + (totals.delivery || 0);
+
+        const pills = [
+          { id: 'all', label: 'Todos', sum: null },
+          { id: 'comida', label: '🍽️ Toda Comida', sum: comidaTotal },
+          ...CATEGORIES.filter(c => (totals[c.id] || 0) > 0 || activeCatFilter === c.id)
+            .map(c => ({ id: c.id, label: c.label, sum: totals[c.id] || 0 }))
+        ];
+
+        bar.innerHTML = pills.map(p => `
+          <button type="button" class="cat-pill ${activeCatFilter === p.id ? 'active' : ''}" data-cat="${p.id}">
+            <span>${p.label}</span>
+            ${p.sum !== null ? `<span class="cat-sum tabular">${brl(p.sum)}</span>` : ''}
+          </button>
+        `).join('');
+
+        bar.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCatFilter = btn.dataset.cat;
+            renderMonthView();
+          });
+        });
+
+        if (activeCatFilter === 'all') {
+          sumBox.classList.add('hidden');
+        } else {
+          const filteredItems = m.items.filter(it => it.active && it.group !== 'fatura' && it.pay !== 'fatura' && itemMatchesCat(it, activeCatFilter));
+          const fSum = filteredItems.reduce((a, x) => a + (Number(x.val) || 0), 0);
+          const fDeb = filteredItems.filter(x => x.pay !== 'credito').reduce((a, x) => a + (Number(x.val) || 0), 0);
+          const fCred = filteredItems.filter(x => x.pay === 'credito').reduce((a, x) => a + (Number(x.val) || 0), 0);
+          const pct = budgetTotal > 0 ? ((fSum / budgetTotal) * 100).toFixed(1).replace('.', ',') : '0,0';
+          const pillMeta = pills.find(p => p.id === activeCatFilter);
+          sumBox.classList.remove('hidden');
+          sumBox.innerHTML = `
+            <div>
+              <strong>${pillMeta ? pillMeta.label : activeCatFilter}:</strong>
+              <strong class="tabular">${brl(fSum)}</strong>
+              <span style="color:var(--muted);"> (${pct}% do mês · Débito ${brl(fDeb)} · Crédito ${brl(fCred)})</span>
+            </div>
+            <button type="button" id="btn-clear-cat" class="btn" style="padding:4px 9px;font-size:11.5px;">Limpar filtro</button>
+          `;
+          document.getElementById('btn-clear-cat').addEventListener('click', () => {
+            activeCatFilter = 'all';
+            renderMonthView();
+          });
+        }
+      }
 
       function getGroupLabel(id) {
         return (state && state.groupLabels && state.groupLabels[id]) || DEFAULT_GROUP_LABELS[id] || id;
@@ -681,10 +838,18 @@
         for (const id of ['p1', 'fixas', 'p2']) {
           const el = document.querySelector(`[data-grp-sub="${id}"]`);
           if (!el) continue;
-          const d = s.grpDeb[id] || 0;
-          const c = s.grpCred[id] || 0;
-          el.innerHTML = `<span>Déb <strong style="color:var(--fg)">${brl(d)}</strong></span><span>Créd <strong style="color:var(--cred-fg)">${brl(c)}</strong></span>`;
+          if (activeCatFilter === 'all') {
+            const d = s.grpDeb[id] || 0;
+            const c = s.grpCred[id] || 0;
+            el.innerHTML = `<span>Déb <strong style="color:var(--fg)">${brl(d)}</strong></span><span>Créd <strong style="color:var(--cred-fg)">${brl(c)}</strong></span>`;
+          } else {
+            const subItems = state.months[idx].items.filter(it => it.active && it.group === id && itemMatchesCat(it, activeCatFilter));
+            const subTot = subItems.reduce((a, x) => a + (Number(x.val) || 0), 0);
+            el.innerHTML = `<span>Filtrado: <strong style="color:var(--fg)">${brl(subTot)}</strong></span>`;
+          }
         }
+
+        renderCatBar();
 
         document.getElementById('btn-prev-month').disabled = idx === 0;
         document.getElementById('btn-next-month').disabled = idx === 11;
@@ -733,8 +898,9 @@
         let html = '';
 
         for (const id of GROUP_IDS) {
-          const rows = m.items.filter(it => it.group === id);
-          const showAutoPrev = id === 'fatura' && idx > 0 && s.creditFromPrev > 0;
+          if (activeCatFilter !== 'all' && id === 'fatura') continue;
+          const rows = m.items.filter(it => it.group === id && itemMatchesCat(it, activeCatFilter));
+          const showAutoPrev = activeCatFilter === 'all' && id === 'fatura' && idx > 0 && s.creditFromPrev > 0;
           if (!rows.length && !showAutoPrev) continue;
 
           html += `
@@ -752,6 +918,7 @@
               ${rows.map(it => {
                 const isFatura = it.group === 'fatura' || it.pay === 'fatura';
                 const isCred = it.pay === 'credito';
+                const curCat = it.cat || 'outros';
                 const hasCut = it.active && it.cutTarget !== undefined && (Number(it.val) || 0) > it.cutTarget;
                 const cutDiff = hasCut ? ((Number(it.val) || 0) - it.cutTarget) : 0;
                 const cutLabel = it.cutTarget === 0 ? '⚠️ Pausar' : `⚠️ Meta ${brl(it.cutTarget)}`;
@@ -760,12 +927,13 @@
                   <input type="checkbox" class="chk inp-active" ${it.active ? 'checked' : ''} aria-label="Ativar gasto" />
                   <input type="text" class="name-input" value="${esc(it.name)}" aria-label="Nome do gasto" />
                   ${hasCut ? `<button type="button" class="cut-pill btn-cut" title="Sugestão para bater a meta de R$ 3.000/mês: reduzir para ${brl(it.cutTarget)} (economiza ${brl(cutDiff)}/mês). Clique para aplicar neste mês.">${cutLabel}</button>` : ''}
+                  ${!isFatura ? `<select class="cat-select inp-cat" aria-label="Categoria" title="Categoria do gasto">${CATEGORIES.map(c => `<option value="${c.id}" ${curCat === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select>` : ''}
                   ${!isFatura ? `<button type="button" class="pay-badge ${isCred ? 'pay-credito' : 'pay-debito'} btn-pay" title="Clique para alternar entre Débito (este mês) e Crédito (próximo mês)">${isCred ? 'Crédito' : 'Débito'}</button>` : ''}
                   <div class="val-wrap">
                     <span class="val-prefix">R$</span>
                     <input type="number" step="0.01" class="val-input tabular inp-val" value="${Number(it.val) || 0}" aria-label="Valor" />
                   </div>
-                  ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar este valor e tipo nos próximos meses">→</button>` : ''}
+                  ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar valor, categoria e tipo nos próximos meses">→</button>` : ''}
                   <button type="button" class="icon-btn del btn-del" title="Remover">×</button>
                 </div>`;
               }).join('')}
@@ -812,6 +980,15 @@
             scheduleSave();
           });
 
+          const catSel = row.querySelector('.inp-cat');
+          if (catSel) {
+            catSel.addEventListener('change', e => {
+              item.cat = e.target.value;
+              scheduleSave();
+              renderMonthView();
+            });
+          }
+
           const payBtn = row.querySelector('.btn-pay');
           if (payBtn) {
             payBtn.addEventListener('click', () => {
@@ -845,12 +1022,14 @@
                   target.active = item.active;
                   target.name = item.name;
                   target.pay = item.pay;
+                  target.cat = item.cat;
                 } else {
                   state.months[next].items.push({
                     id: `m${next}_${item.key}_${Date.now()}`,
                     key: item.key,
                     group: item.group,
                     pay: item.pay,
+                    cat: item.cat,
                     name: item.name,
                     val: item.val,
                     active: item.active
@@ -1064,13 +1243,14 @@
         if (!name) return;
         const group = document.getElementById('new-group').value;
         const pay = group === 'fatura' ? 'fatura' : document.getElementById('new-pay').value;
+        const cat = group === 'fatura' ? 'fatura' : document.getElementById('new-cat').value;
         const val = parseFloat(document.getElementById('new-val').value) || 0;
         const repeat = document.getElementById('new-repeat').checked;
         const key = 'custom_' + Date.now();
         const endIdx = repeat ? 11 : state.selected;
 
         for (let m = state.selected; m <= endIdx; m++) {
-          state.months[m].items.push({ id: `m${m}_${key}`, key, group, pay, name, val, active: true });
+          state.months[m].items.push({ id: `m${m}_${key}`, key, group, pay, cat, name, val, active: true });
         }
         e.target.reset();
         document.getElementById('new-val').value = '0';
