@@ -419,10 +419,10 @@
           <div>
             <label class="field-label" for="new-group">Bloco</label>
             <select id="new-group" class="input input-sm">
-              <option value="credito">Crédito (Fatura)</option>
-              <option value="pix">Débito — Pix</option>
-              <option value="debito">Débito — Fixos</option>
-              <option value="fatura">Fatura avulsa</option>
+              <option value="p1">Grupo 1</option>
+              <option value="fixas" selected>Fixas</option>
+              <option value="p2">Grupo 2</option>
+              <option value="fatura">Fatura &amp; Parcelas</option>
             </select>
           </div>
           <div>
@@ -492,8 +492,10 @@
               <tr>
                 <th>Mês</th>
                 <th>Entradas</th>
-                <th>Débito</th>
-                <th>Cartão</th>
+                <th id="th-p1">Grupo 1</th>
+                <th id="th-fixas">Fixas</th>
+                <th id="th-p2">Grupo 2</th>
+                <th id="th-fatura">Fatura</th>
                 <th style="color:var(--fg);">Total gastos</th>
                 <th>No mês</th>
                 <th style="color:var(--fg);">Reserva</th>
@@ -529,12 +531,30 @@
         { idx: 11, short: 'Dez', full: 'Dezembro', due: '' }
       ];
 
-      const GROUPS = [
-        { id: 'fatura', title: 'Fatura Atual' },
-        { id: 'pix', title: 'Débito — Pix' },
-        { id: 'debito', title: 'Débito — Fixos' },
-        { id: 'credito', title: 'Crédito (Fatura do mês)' }
-      ];
+      const GROUP_IDS = ['fatura', 'p1', 'fixas', 'p2'];
+      const DEFAULT_GROUP_LABELS = {
+        fatura: 'Fatura & Parcelas',
+        p1: 'Grupo 1',
+        fixas: 'Fixas',
+        p2: 'Grupo 2'
+      };
+
+      function getGroupLabel(id) {
+        return (state && state.groupLabels && state.groupLabels[id]) || DEFAULT_GROUP_LABELS[id] || id;
+      }
+
+      function syncGroupLabelsUI() {
+        const sel = document.getElementById('new-group');
+        if (sel) {
+          for (const opt of sel.options) {
+            opt.textContent = getGroupLabel(opt.value);
+          }
+        }
+        for (const id of GROUP_IDS) {
+          const th = document.getElementById('th-' + id);
+          if (th) th.textContent = id === 'fatura' ? 'Fatura/Parc.' : getGroupLabel(id);
+        }
+      }
 
       let token = '';
       let state = null;
@@ -656,7 +676,7 @@
         const out = [];
         for (let i = 0; i < 12; i++) {
           const m = state.months[i];
-          const byGroup = { fatura: 0, pix: 0, debito: 0, credito: 0 };
+          const byGroup = { fatura: 0, p1: 0, fixas: 0, p2: 0 };
           let totalOut = 0;
           for (const it of m.items) {
             if (!it.active) continue;
@@ -674,8 +694,6 @@
             startReserve,
             income,
             byGroup,
-            debitoTotal: byGroup.pix + byGroup.debito,
-            cartaoTotal: byGroup.fatura + byGroup.credito,
             totalOut,
             delta,
             endReserve
@@ -735,7 +753,10 @@
 
         document.getElementById('m-total').textContent = brl(s.totalOut);
         document.getElementById('foot-month-total').textContent = brl(s.totalOut);
-        document.getElementById('m-breakdown').textContent = `Cartão ${brl(s.cartaoTotal)} · Débito ${brl(s.debitoTotal)}`;
+        const parts = GROUP_IDS
+          .filter(id => s.byGroup[id] > 0)
+          .map(id => `${id === 'fatura' ? 'Fatura' : getGroupLabel(id)} ${brl(s.byGroup[id])}`);
+        document.getElementById('m-breakdown').textContent = parts.join(' · ') || 'Sem gastos ativos';
 
         const resEl = document.getElementById('m-reserve');
         resEl.textContent = brl(s.endReserve);
@@ -750,9 +771,9 @@
           dEl.style.color = s.delta >= 0 ? 'var(--success)' : 'var(--warning)';
         }
 
-        for (const g of GROUPS) {
-          const el = document.querySelector(`[data-grp-sub="${g.id}"]`);
-          if (el) el.textContent = brl(s.byGroup[g.id] || 0);
+        for (const id of GROUP_IDS) {
+          const el = document.querySelector(`[data-grp-sub="${id}"]`);
+          if (el) el.textContent = brl(s.byGroup[id] || 0);
         }
 
         document.getElementById('btn-prev-month').disabled = idx === 0;
@@ -766,14 +787,14 @@
         const box = document.getElementById('month-sections');
         let html = '';
 
-        for (const g of GROUPS) {
-          const rows = m.items.filter(it => it.group === g.id);
+        for (const id of GROUP_IDS) {
+          const rows = m.items.filter(it => it.group === id);
           if (!rows.length) continue;
           html += `
             <section class="group-card">
               <div class="group-head">
-                <span>${g.title}</span>
-                <span class="tabular" data-grp-sub="${g.id}">R$ 0,00</span>
+                <span>${esc(getGroupLabel(id))}</span>
+                <span class="tabular" data-grp-sub="${id}">R$ 0,00</span>
               </div>
               ${rows.map(it => `
                 <div class="row-item ${it.active ? '' : 'row-off'}" data-id="${esc(it.id)}">
@@ -912,8 +933,10 @@
             <tr data-jump="${s.idx}">
               <td style="font-weight:600;">${m.full}${m.due ? `<span class="due-tag">· ${m.due}</span>` : ''}</td>
               <td style="color:var(--muted);">${brl(s.income)}</td>
-              <td style="color:var(--muted);">${brl(s.debitoTotal)}</td>
-              <td style="color:var(--muted);">${brl(s.cartaoTotal)}</td>
+              <td style="color:var(--muted);">${brl(s.byGroup.p1)}</td>
+              <td style="color:var(--muted);">${brl(s.byGroup.fixas)}</td>
+              <td style="color:var(--muted);">${brl(s.byGroup.p2)}</td>
+              <td style="color:var(--muted);">${brl(s.byGroup.fatura)}</td>
               <td style="font-weight:600;">${brl(s.totalOut)}</td>
               <td style="font-weight:500;color:${dColor};">${s.delta >= 0 ? '+' : ''}${brl(s.delta)}</td>
               <td style="font-weight:700;color:${rColor};">${brl(s.endReserve)}</td>
@@ -931,6 +954,7 @@
       }
 
       function renderAll() {
+        syncGroupLabelsUI();
         renderNav();
         const isYear = state.selected === 'ano';
         document.getElementById('month-view').classList.toggle('hidden', isYear);
