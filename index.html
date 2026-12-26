@@ -142,7 +142,7 @@
     .group-subs { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--muted); }
     .row-item { padding: 8px 14px; border-top: 1px solid var(--border-soft); display: flex; align-items: center; gap: 8px; }
     .row-item:hover { background: var(--hover); }
-    .row-auto { background: var(--hover); color: var(--muted); font-size: 12.5px; cursor: pointer; }
+    .row-auto { flex-direction: row; align-items: center; background: var(--hover); color: var(--muted); font-size: 12.5px; cursor: pointer; }
     .row-off { opacity: 0.42; }
     .row-off .name-input { text-decoration: line-through; }
     .chk { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
@@ -231,14 +231,13 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 2px 6px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       flex-shrink: 0;
       outline: none;
-      max-width: 124px;
     }
     .cat-select:focus { border-color: var(--primary); color: var(--fg); }
     .filter-summary {
@@ -253,7 +252,9 @@
       border: 1px solid var(--border);
       font-size: 12.5px;
     }
-    .row-item { padding: 8px 14px; border-top: 1px solid var(--border-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-item { padding: 9px 14px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px; }
+    .row-main { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 24px; }
     .val-wrap { position: relative; width: 108px; flex-shrink: 0; }
     @media (min-width: 640px) { .val-wrap { width: 122px; } }
     .val-prefix { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
@@ -924,17 +925,22 @@
                 const cutLabel = it.cutTarget === 0 ? '⚠️ Pausar' : `⚠️ Meta ${brl(it.cutTarget)}`;
                 return `
                 <div class="row-item ${it.active ? '' : 'row-off'}" data-id="${esc(it.id)}">
-                  <input type="checkbox" class="chk inp-active" ${it.active ? 'checked' : ''} aria-label="Ativar gasto" />
-                  <input type="text" class="name-input" value="${esc(it.name)}" aria-label="Nome do gasto" />
-                  ${hasCut ? `<button type="button" class="cut-pill btn-cut" title="Sugestão para bater a meta de R$ 3.000/mês: reduzir para ${brl(it.cutTarget)} (economiza ${brl(cutDiff)}/mês). Clique para aplicar neste mês.">${cutLabel}</button>` : ''}
-                  ${!isFatura ? `<select class="cat-select inp-cat" aria-label="Categoria" title="Categoria do gasto">${CATEGORIES.map(c => `<option value="${c.id}" ${curCat === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select>` : ''}
-                  ${!isFatura ? `<button type="button" class="pay-badge ${isCred ? 'pay-credito' : 'pay-debito'} btn-pay" title="Clique para alternar entre Débito (este mês) e Crédito (próximo mês)">${isCred ? 'Crédito' : 'Débito'}</button>` : ''}
-                  <div class="val-wrap">
-                    <span class="val-prefix">R$</span>
-                    <input type="number" step="0.01" class="val-input tabular inp-val" value="${Number(it.val) || 0}" aria-label="Valor" />
+                  <div class="row-main">
+                    <input type="checkbox" class="chk inp-active" ${it.active ? 'checked' : ''} aria-label="Ativar gasto" />
+                    <input type="text" class="name-input" value="${esc(it.name)}" aria-label="Nome do gasto" />
+                    <div class="val-wrap">
+                      <span class="val-prefix">R$</span>
+                      <input type="number" step="0.01" class="val-input tabular inp-val" value="${Number(it.val) || 0}" aria-label="Valor" />
+                    </div>
+                    ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar valor, categoria e tipo nos próximos meses">→</button>` : ''}
+                    <button type="button" class="icon-btn del btn-del" title="Remover">×</button>
                   </div>
-                  ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar valor, categoria e tipo nos próximos meses">→</button>` : ''}
-                  <button type="button" class="icon-btn del btn-del" title="Remover">×</button>
+                  ${!isFatura ? `
+                  <div class="row-meta">
+                    <select class="cat-select inp-cat" aria-label="Categoria" title="Categoria do gasto">${CATEGORIES.map(c => `<option value="${c.id}" ${curCat === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
+                    <button type="button" class="pay-badge ${isCred ? 'pay-credito' : 'pay-debito'} btn-pay" title="Clique para alternar entre Débito (este mês) e Crédito (próximo mês)">${isCred ? 'Crédito' : 'Débito'}</button>
+                    ${hasCut ? `<button type="button" class="cut-pill btn-cut" title="Sugestão para bater a meta de R$ 3.000/mês: reduzir para ${brl(it.cutTarget)} (economiza ${brl(cutDiff)}/mês). Clique para aplicar neste mês.">${cutLabel}</button>` : ''}
+                  </div>` : ''}
                 </div>`;
               }).join('')}
             </section>
