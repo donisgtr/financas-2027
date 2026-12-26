@@ -23,6 +23,10 @@
       --warning: #d97706;
       --error: #dc2626;
       --chart: #2563eb;
+      --deb-bg: #e0f2fe;
+      --deb-fg: #0369a1;
+      --cred-bg: #f3e8ff;
+      --cred-fg: #7e22ce;
     }
     [data-theme="dark"] {
       --bg: #0e1116;
@@ -39,6 +43,10 @@
       --warning: #f59e0b;
       --error: #f87171;
       --chart: #60a5fa;
+      --deb-bg: #0c2d48;
+      --deb-fg: #7dd3fc;
+      --cred-bg: #2e1065;
+      --cred-fg: #d8b4fe;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -59,157 +67,54 @@
     .hidden { display: none !important; }
 
     /* Login */
-    .login-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 360px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-    }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
     .login-card h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
     .login-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
-    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--fg);
-      font-size: 14px;
-      outline: none;
-    }
+    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .input { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; outline: none; }
     .input:focus { border-color: var(--primary); }
     .input-sm { padding: 6px 8px; font-size: 13px; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--fg);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: opacity 0.15s, background 0.15s;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 12px; font-weight: 500; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
     .btn:hover { background: var(--surface); }
     .btn:disabled { opacity: 0.4; cursor: default; }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-    }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary); opacity: 0.92; }
     .btn-full { width: 100%; padding: 10px 14px; font-size: 14px; margin-top: 12px; }
-    .login-error {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--error);
-    }
+    .login-error { margin-top: 10px; font-size: 12px; color: var(--error); }
 
-    /* Main Container */
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px 14px 36px;
-    }
+    /* Container */
+    .container { max-width: 960px; margin: 0 auto; padding: 16px 14px 36px; }
     @media (min-width: 640px) { .container { padding: 24px 20px 44px; } }
     .stack > * + * { margin-top: 16px; }
 
     /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
     .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--success);
-    }
+    .sync-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .sync-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--success); }
     .sync-saving .sync-dot { background: var(--warning); }
     .sync-error .sync-dot { background: var(--error); }
 
     /* Month Nav */
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      white-space: nowrap;
-      padding-bottom: 4px;
-    }
-    .pill {
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .month-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; flex-shrink: 0; }
     .pill:hover { background: var(--surface); color: var(--fg); }
-    .pill.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-    }
+    .pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .nav-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; margin: 0 2px; }
 
-    /* Cards Grid */
+    /* Cards */
     .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 640px) {
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (min-width: 860px) {
-      .grid-4 { grid-template-columns: repeat(4, 1fr); }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    @media (min-width: 860px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
     .card-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
     .card-foot { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .grid-2-tight { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
@@ -218,106 +123,49 @@
     /* Add Form */
     .add-form { border-color: var(--primary); }
     .add-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    @media (min-width: 640px) {
-      .add-grid { grid-template-columns: 5fr 4fr 3fr; align-items: end; }
-    }
-    .add-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    @media (min-width: 640px) { .add-grid { grid-template-columns: 4fr 3fr 2.5fr 2.5fr; align-items: end; } }
+    .add-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 
     /* Group Sections */
-    .group-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .group-head {
-      padding: 9px 14px;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .row-item {
-      padding: 8px 14px;
-      border-top: 1px solid var(--border-soft);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .group-head { padding: 9px 14px; background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
+    .group-subs { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--muted); }
+    .row-item { padding: 8px 14px; border-top: 1px solid var(--border-soft); display: flex; align-items: center; gap: 8px; }
     .row-item:hover { background: var(--hover); }
+    .row-auto { background: var(--hover); color: var(--muted); font-size: 12.5px; cursor: pointer; }
     .row-off { opacity: 0.42; }
     .row-off .name-input { text-decoration: line-through; }
     .chk { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
-    .name-input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 4px 6px;
-      border-radius: 6px;
-      font-size: 13px;
-      outline: none;
-    }
+    .name-input { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 6px; font-size: 13px; outline: none; }
     .name-input:focus { background: var(--bg); border-color: var(--primary); }
-    .val-wrap { position: relative; width: 112px; flex-shrink: 0; }
-    @media (min-width: 640px) { .val-wrap { width: 126px; } }
-    .val-prefix {
-      position: absolute;
-      left: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .val-input {
-      width: 100%;
-      padding: 5px 8px 5px 28px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      text-align: right;
-      font-size: 13px;
-      font-weight: 500;
-      outline: none;
-    }
-    .val-input:focus { border-color: var(--primary); }
-    .icon-btn {
+    .pay-badge {
       border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 4px 6px;
-      border-radius: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
-      font-size: 13px;
       flex-shrink: 0;
+      transition: opacity 0.15s;
     }
+    .pay-badge:hover { opacity: 0.85; }
+    .pay-debito { background: var(--deb-bg); color: var(--deb-fg); }
+    .pay-credito { background: var(--cred-bg); color: var(--cred-fg); }
+    .val-wrap { position: relative; width: 108px; flex-shrink: 0; }
+    @media (min-width: 640px) { .val-wrap { width: 122px; } }
+    .val-prefix { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+    .val-input { width: 100%; padding: 5px 8px 5px 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); text-align: right; font-size: 13px; font-weight: 500; outline: none; }
+    .val-input:focus { border-color: var(--primary); }
+    .icon-btn { border: none; background: transparent; color: var(--muted); padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; flex-shrink: 0; }
     .icon-btn:hover { background: var(--surface); color: var(--fg); }
     .icon-btn.del:hover { color: var(--error); }
 
     /* Footer */
-    .month-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-    }
+    .month-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
 
-    /* Annual Table */
+    /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 540px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 12px; }
     thead tr { background: var(--surface); color: var(--muted); border-bottom: 1px solid var(--border); }
     th, td { padding: 10px 12px; text-align: right; }
     th:first-child, td:first-child { text-align: left; }
@@ -326,23 +174,11 @@
     .due-tag { color: var(--muted); font-weight: 400; margin-left: 6px; }
 
     /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 50;
-      background: var(--fg);
-      color: var(--bg);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    }
+    .toast { position: fixed; bottom: 16px; right: 16px; z-index: 50; background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
   </style>
 </head>
 <body>
-  <!-- LOGIN SCREEN -->
+  <!-- LOGIN -->
   <div id="login-screen" class="login-wrap">
     <form id="login-form" class="login-card">
       <h1>Finanças 2027</h1>
@@ -358,17 +194,17 @@
     </form>
   </div>
 
-  <!-- APP SCREEN -->
+  <!-- APP -->
   <div id="app-screen" class="container stack hidden">
     <header class="header">
       <div>
         <h1>Finanças 2027</h1>
-        <div class="header-sub">Escolha um mês para editar ou veja o resumo do ano todo</div>
+        <div class="header-sub">Débito sai no mês atual · Crédito vai automaticamente para a fatura do mês seguinte</div>
       </div>
       <div class="header-actions">
         <span id="sync-badge" class="sync-badge"><span class="sync-dot"></span><span id="sync-text">Sincronizado</span></span>
         <button id="btn-add" type="button" class="btn btn-primary">+ Novo gasto</button>
-        <button id="btn-theme" type="button" class="btn" title="Alternar claro/escuro">Tema</button>
+        <button id="btn-theme" type="button" class="btn">Tema</button>
         <button id="btn-reset" type="button" class="btn">Resetar</button>
         <button id="btn-logout" type="button" class="btn">Sair</button>
       </div>
@@ -379,8 +215,9 @@
     <!-- MONTH VIEW -->
     <main id="month-view" class="stack">
       <section class="grid-3">
+        <!-- Card 1: Caixa & Salário -->
         <div class="card">
-          <div class="card-head"><span>Caixa e Entrada</span></div>
+          <div class="card-head"><span>Caixa e Salário</span></div>
           <div class="grid-2-tight">
             <div>
               <span id="c1-left-label" class="field-label">Guardado hoje</span>
@@ -388,28 +225,32 @@
               <div id="val-carryover" class="carry-val tabular hidden">R$ 0,00</div>
             </div>
             <div>
-              <span id="c1-right-label" class="field-label">Entrada</span>
+              <span id="c1-right-label" class="field-label">Salário</span>
               <input id="inp-entrada-mes" type="number" step="0.01" class="input input-sm tabular" />
             </div>
           </div>
         </div>
 
+        <!-- Card 2: Total que sai da conta -->
         <div class="card">
           <div class="card-head">
-            <span id="c2-title">Total do mês</span>
+            <span id="c2-title">Sai da conta</span>
             <span id="c2-due"></span>
           </div>
           <div id="m-total" class="card-val tabular">R$ 0,00</div>
           <div id="m-breakdown" class="card-foot tabular"></div>
+          <div id="m-next-credit" class="card-foot tabular" style="margin-top:2px;color:var(--cred-fg);font-weight:500;"></div>
         </div>
 
+        <!-- Card 3: Reserva -->
         <div class="card">
-          <div class="card-head"><span id="c3-title">Reserva no fim do mês</span></div>
+          <div class="card-head"><span id="c3-title">Reserva fim do mês</span></div>
           <div id="m-reserve" class="card-val tabular">R$ 0,00</div>
           <div id="m-delta" class="card-foot tabular" style="font-weight:500;"></div>
         </div>
       </section>
 
+      <!-- Add Form -->
       <form id="add-form" class="card add-form hidden">
         <div class="add-grid">
           <div>
@@ -423,6 +264,13 @@
               <option value="fixas" selected>Fixas</option>
               <option value="p2">Grupo 2</option>
               <option value="fatura">Fatura &amp; Parcelas</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="new-pay">Pagamento</label>
+            <select id="new-pay" class="input input-sm">
+              <option value="debito">Débito (este mês)</option>
+              <option value="credito" selected>Crédito (próx. mês)</option>
             </select>
           </div>
           <div>
@@ -447,7 +295,7 @@
       <footer class="card month-footer">
         <button id="btn-prev-month" type="button" class="btn">← Mês anterior</button>
         <div class="tabular" style="color:var(--muted);">
-          Total de <span id="foot-month-name"></span>: <strong id="foot-month-total" style="color:var(--fg);font-size:14px;">R$ 0,00</strong>
+          Sai da conta em <span id="foot-month-name"></span>: <strong id="foot-month-total" style="color:var(--fg);font-size:14px;">R$ 0,00</strong>
         </div>
         <button id="btn-next-month" type="button" class="btn">Próximo mês →</button>
       </footer>
@@ -463,10 +311,10 @@
         <div class="card">
           <div class="card-head"><span>Entradas no ano</span></div>
           <div id="yr-in" class="card-val tabular">R$ 0,00</div>
-          <div class="card-foot">Fev a Dez</div>
+          <div class="card-foot">Salários de Fev a Dez</div>
         </div>
         <div class="card">
-          <div class="card-head"><span>Gastos no ano</span></div>
+          <div class="card-head"><span>Total pago no ano</span></div>
           <div id="yr-out" class="card-val tabular">R$ 0,00</div>
           <div id="yr-avg" class="card-foot tabular"></div>
         </div>
@@ -491,12 +339,11 @@
             <thead>
               <tr>
                 <th>Mês</th>
-                <th>Entradas</th>
-                <th id="th-p1">Grupo 1</th>
-                <th id="th-fixas">Fixas</th>
-                <th id="th-p2">Grupo 2</th>
-                <th id="th-fatura">Fatura</th>
-                <th style="color:var(--fg);">Total gastos</th>
+                <th>Salário</th>
+                <th>Débito</th>
+                <th>Fatura paga</th>
+                <th style="color:var(--fg);">Sai da conta</th>
+                <th>Créd. p/ próx.</th>
                 <th>No mês</th>
                 <th style="color:var(--fg);">Reserva</th>
               </tr>
@@ -532,12 +379,12 @@
       ];
 
       const GROUP_IDS = ['fatura', 'p1', 'fixas', 'p2'];
-      const DEFAULT_GROUP_LABELS = {
-        fatura: 'Fatura & Parcelas',
-        p1: 'Grupo 1',
-        fixas: 'Fixas',
-        p2: 'Grupo 2'
-      };
+      const DEFAULT_GROUP_LABELS = { fatura: 'Fatura & Parcelas', p1: 'Grupo 1', fixas: 'Fixas', p2: 'Grupo 2' };
+
+      let token = '';
+      let state = null;
+      let saveTimer = null;
+      let confirmReset = false;
 
       function getGroupLabel(id) {
         return (state && state.groupLabels && state.groupLabels[id]) || DEFAULT_GROUP_LABELS[id] || id;
@@ -546,22 +393,10 @@
       function syncGroupLabelsUI() {
         const sel = document.getElementById('new-group');
         if (sel) {
-          for (const opt of sel.options) {
-            opt.textContent = getGroupLabel(opt.value);
-          }
-        }
-        for (const id of GROUP_IDS) {
-          const th = document.getElementById('th-' + id);
-          if (th) th.textContent = id === 'fatura' ? 'Fatura/Parc.' : getGroupLabel(id);
+          for (const opt of sel.options) opt.textContent = getGroupLabel(opt.value);
         }
       }
 
-      let token = '';
-      let state = null;
-      let saveTimer = null;
-      let confirmReset = false;
-
-      // Theme
       function initTheme() {
         const saved = localStorage.getItem(THEME_KEY);
         const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -570,24 +405,18 @@
       initTheme();
 
       document.getElementById('btn-theme').addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        const next = cur === 'dark' ? 'light' : 'dark';
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem(THEME_KEY, next);
       });
 
-      function brl(n) {
-        return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      }
+      function brl(n) { return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
       function brlShort(n) {
-        const v = Number(n) || 0;
-        const abs = Math.abs(v);
+        const v = Number(n) || 0, abs = Math.abs(v);
         if (abs >= 1000) return (v < 0 ? '-' : '') + (abs / 1000).toFixed(1).replace('.', ',') + 'k';
         return String(Math.round(v));
       }
-      function esc(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
+      function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
       function toast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -613,17 +442,11 @@
         try {
           const res = await fetch(`${API_BASE}/api/state`, {
             method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ state })
           });
-          if (res.status === 401) {
-            logout('Sessão expirada. Entre novamente.');
-            return;
-          }
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (res.status === 401) { logout('Sessão expirada. Entre novamente.'); return; }
+          if (!res.ok) throw new Error();
           setSyncStatus('ok', 'Sincronizado');
         } catch {
           setSyncStatus('error', 'Erro ao salvar');
@@ -631,9 +454,7 @@
       }
 
       async function fetchState(pass) {
-        const res = await fetch(`${API_BASE}/api/state`, {
-          headers: { 'Authorization': `Bearer ${pass}` }
-        });
+        const res = await fetch(`${API_BASE}/api/state`, { headers: { 'Authorization': `Bearer ${pass}` } });
         if (res.status === 401) throw new Error('senha_incorreta');
         if (res.status === 429) throw new Error('muitas_tentativas');
         if (!res.ok) throw new Error('erro_servidor');
@@ -641,11 +462,7 @@
       }
 
       function emptyState() {
-        return {
-          selected: 0,
-          guardado: 0,
-          months: MONTHS.map(() => ({ income: 0, items: [] }))
-        };
+        return { selected: 0, guardado: 0, months: MONTHS.map(() => ({ income: 0, items: [] })) };
       }
 
       function showApp() {
@@ -663,37 +480,58 @@
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('login-pass').value = '';
         const err = document.getElementById('login-error');
-        if (msg) {
-          err.textContent = msg;
-          err.classList.remove('hidden');
-        } else {
-          err.classList.add('hidden');
-        }
+        if (msg) { err.textContent = msg; err.classList.remove('hidden'); }
+        else err.classList.add('hidden');
       }
 
       function computeYear() {
         let running = Number(state.guardado) || 0;
+        let prevCredit = 0;
         const out = [];
         for (let i = 0; i < 12; i++) {
           const m = state.months[i];
-          const byGroup = { fatura: 0, p1: 0, fixas: 0, p2: 0 };
-          let totalOut = 0;
+          const grpDeb = { fatura: 0, p1: 0, fixas: 0, p2: 0 };
+          const grpCred = { fatura: 0, p1: 0, fixas: 0, p2: 0 };
+          let faturaBase = 0;
+          let debitoTotal = 0;
+          let creditoMes = 0;
+
           for (const it of m.items) {
             if (!it.active) continue;
             const v = Number(it.val) || 0;
-            totalOut += v;
-            if (byGroup[it.group] !== undefined) byGroup[it.group] += v;
+            if (it.group === 'fatura' || it.pay === 'fatura') {
+              faturaBase += v;
+              grpDeb.fatura += v;
+            } else if (it.pay === 'credito') {
+              creditoMes += v;
+              if (grpCred[it.group] !== undefined) grpCred[it.group] += v;
+            } else {
+              debitoTotal += v;
+              if (grpDeb[it.group] !== undefined) grpDeb[it.group] += v;
+            }
           }
+
+          const creditFromPrev = i === 0 ? 0 : prevCredit;
+          const faturaPaga = faturaBase + creditFromPrev;
+          const totalOut = faturaPaga + debitoTotal;
           const income = Number(m.income) || 0;
           const startReserve = running;
           const delta = income - totalOut;
           const endReserve = startReserve + delta;
           running = endReserve;
+          prevCredit = creditoMes;
+
           out.push({
             idx: i,
             startReserve,
             income,
-            byGroup,
+            faturaBase,
+            creditFromPrev,
+            faturaPaga,
+            debitoTotal,
+            creditoMes,
+            grpDeb,
+            grpCred,
             totalOut,
             delta,
             endReserve
@@ -706,9 +544,7 @@
         const nav = document.getElementById('month-nav');
         const isYear = state.selected === 'ano';
         let html = `<button data-sel="ano" class="pill ${isYear ? 'active' : ''}">Ano todo</button><span class="nav-sep"></span>`;
-        for (const m of MONTHS) {
-          html += `<button data-sel="${m.idx}" class="pill ${state.selected === m.idx ? 'active' : ''}">${m.short}</button>`;
-        }
+        for (const m of MONTHS) html += `<button data-sel="${m.idx}" class="pill ${state.selected === m.idx ? 'active' : ''}">${m.short}</button>`;
         nav.innerHTML = html;
         nav.querySelectorAll('button').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -727,7 +563,7 @@
         const s = summaries[idx];
         const meta = MONTHS[idx];
 
-        document.getElementById('c2-title').textContent = `Total de ${meta.full}`;
+        document.getElementById('c2-title').textContent = `Sai da conta em ${meta.full}`;
         document.getElementById('c2-due').textContent = meta.due;
         document.getElementById('c3-title').textContent = `Reserva fim de ${meta.short}`;
         document.getElementById('foot-month-name').textContent = meta.full;
@@ -753,10 +589,16 @@
 
         document.getElementById('m-total').textContent = brl(s.totalOut);
         document.getElementById('foot-month-total').textContent = brl(s.totalOut);
-        const parts = GROUP_IDS
-          .filter(id => s.byGroup[id] > 0)
-          .map(id => `${id === 'fatura' ? 'Fatura' : getGroupLabel(id)} ${brl(s.byGroup[id])}`);
-        document.getElementById('m-breakdown').textContent = parts.join(' · ') || 'Sem gastos ativos';
+        document.getElementById('m-breakdown').textContent =
+          `Fatura ${brl(s.faturaPaga)} · Débito ${brl(s.debitoTotal)}`;
+
+        const nextCreditEl = document.getElementById('m-next-credit');
+        if (s.creditoMes > 0) {
+          const nextName = idx < 11 ? MONTHS[idx + 1].short : 'Jan/28';
+          nextCreditEl.textContent = `Crédito deste mês (vai p/ ${nextName}): ${brl(s.creditoMes)}`;
+        } else {
+          nextCreditEl.textContent = '';
+        }
 
         const resEl = document.getElementById('m-reserve');
         resEl.textContent = brl(s.endReserve);
@@ -771,9 +613,19 @@
           dEl.style.color = s.delta >= 0 ? 'var(--success)' : 'var(--warning)';
         }
 
-        for (const id of GROUP_IDS) {
+        // Update group header subtotals
+        const fSub = document.querySelector('[data-grp-sub="fatura"]');
+        if (fSub) fSub.innerHTML = `<strong style="color:var(--fg)">${brl(s.faturaPaga)}</strong>`;
+
+        const autoVal = document.getElementById('auto-prev-credit-val');
+        if (autoVal) autoVal.textContent = brl(s.creditFromPrev);
+
+        for (const id of ['p1', 'fixas', 'p2']) {
           const el = document.querySelector(`[data-grp-sub="${id}"]`);
-          if (el) el.textContent = brl(s.byGroup[id] || 0);
+          if (!el) continue;
+          const d = s.grpDeb[id] || 0;
+          const c = s.grpCred[id] || 0;
+          el.innerHTML = `<span>Déb <strong style="color:var(--fg)">${brl(d)}</strong></span><span>Créd <strong style="color:var(--cred-fg)">${brl(c)}</strong></span>`;
         }
 
         document.getElementById('btn-prev-month').disabled = idx === 0;
@@ -784,42 +636,61 @@
         const idx = state.selected;
         const m = state.months[idx];
         const summaries = computeYear();
+        const s = summaries[idx];
         const box = document.getElementById('month-sections');
         let html = '';
 
         for (const id of GROUP_IDS) {
           const rows = m.items.filter(it => it.group === id);
-          if (!rows.length) continue;
+          const showAutoPrev = id === 'fatura' && idx > 0 && s.creditFromPrev > 0;
+          if (!rows.length && !showAutoPrev) continue;
+
           html += `
             <section class="group-card">
               <div class="group-head">
                 <span>${esc(getGroupLabel(id))}</span>
-                <span class="tabular" data-grp-sub="${id}">R$ 0,00</span>
+                <div class="group-subs tabular" data-grp-sub="${id}"></div>
               </div>
-              ${rows.map(it => `
+              ${showAutoPrev ? `
+                <div class="row-item row-auto" id="jump-prev-credit" title="Clique para ver os gastos no crédito de ${MONTHS[idx - 1].full}">
+                  <span style="flex:1;">💳 Compras no Crédito em <strong>${MONTHS[idx - 1].full}</strong> (automático)</span>
+                  <strong id="auto-prev-credit-val" class="tabular" style="color:var(--cred-fg);">${brl(s.creditFromPrev)}</strong>
+                </div>
+              ` : ''}
+              ${rows.map(it => {
+                const isFatura = it.group === 'fatura' || it.pay === 'fatura';
+                const isCred = it.pay === 'credito';
+                return `
                 <div class="row-item ${it.active ? '' : 'row-off'}" data-id="${esc(it.id)}">
                   <input type="checkbox" class="chk inp-active" ${it.active ? 'checked' : ''} aria-label="Ativar gasto" />
                   <input type="text" class="name-input" value="${esc(it.name)}" aria-label="Nome do gasto" />
+                  ${!isFatura ? `<button type="button" class="pay-badge ${isCred ? 'pay-credito' : 'pay-debito'} btn-pay" title="Clique para alternar entre Débito (este mês) e Crédito (próximo mês)">${isCred ? 'Crédito' : 'Débito'}</button>` : ''}
                   <div class="val-wrap">
                     <span class="val-prefix">R$</span>
                     <input type="number" step="0.01" class="val-input tabular inp-val" value="${Number(it.val) || 0}" aria-label="Valor" />
                   </div>
-                  ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar este valor nos próximos meses">→</button>` : ''}
+                  ${idx < 11 ? `<button type="button" class="icon-btn btn-prop" title="Aplicar este valor e tipo nos próximos meses">→</button>` : ''}
                   <button type="button" class="icon-btn del btn-del" title="Remover">×</button>
-                </div>
-              `).join('')}
+                </div>`;
+              }).join('')}
             </section>
           `;
         }
 
-        if (!html) {
-          html = `<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">Nenhum gasto neste mês.</div>`;
-        }
-
+        if (!html) html = `<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">Nenhum gasto neste mês.</div>`;
         box.innerHTML = html;
         updateMonthSummary(summaries);
 
-        box.querySelectorAll('.row-item').forEach(row => {
+        const jumpPrev = document.getElementById('jump-prev-credit');
+        if (jumpPrev) {
+          jumpPrev.addEventListener('click', () => {
+            state.selected = idx - 1;
+            scheduleSave();
+            renderAll();
+          });
+        }
+
+        box.querySelectorAll('.row-item[data-id]').forEach(row => {
           const id = row.dataset.id;
           const item = m.items.find(x => x.id === id);
           if (!item) return;
@@ -835,6 +706,18 @@
             item.name = e.target.value;
             scheduleSave();
           });
+
+          const payBtn = row.querySelector('.btn-pay');
+          if (payBtn) {
+            payBtn.addEventListener('click', () => {
+              item.pay = item.pay === 'credito' ? 'debito' : 'credito';
+              payBtn.textContent = item.pay === 'credito' ? 'Crédito' : 'Débito';
+              payBtn.className = 'pay-badge ' + (item.pay === 'credito' ? 'pay-credito' : 'pay-debito') + ' btn-pay';
+              updateMonthSummary(computeYear());
+              scheduleSave();
+              toast(item.pay === 'credito' ? `"${item.name}" → Crédito (vai p/ próx. mês)` : `"${item.name}" → Débito (sai neste mês)`);
+            });
+          }
 
           row.querySelector('.inp-val').addEventListener('input', e => {
             item.val = parseFloat(e.target.value) || 0;
@@ -852,11 +735,13 @@
                   target.val = item.val;
                   target.active = item.active;
                   target.name = item.name;
+                  target.pay = item.pay;
                 } else {
                   state.months[next].items.push({
                     id: `m${next}_${item.key}_${Date.now()}`,
                     key: item.key,
                     group: item.group,
+                    pay: item.pay,
                     name: item.name,
                     val: item.val,
                     active: item.active
@@ -933,11 +818,10 @@
             <tr data-jump="${s.idx}">
               <td style="font-weight:600;">${m.full}${m.due ? `<span class="due-tag">· ${m.due}</span>` : ''}</td>
               <td style="color:var(--muted);">${brl(s.income)}</td>
-              <td style="color:var(--muted);">${brl(s.byGroup.p1)}</td>
-              <td style="color:var(--muted);">${brl(s.byGroup.fixas)}</td>
-              <td style="color:var(--muted);">${brl(s.byGroup.p2)}</td>
-              <td style="color:var(--muted);">${brl(s.byGroup.fatura)}</td>
+              <td style="color:var(--deb-fg);">${brl(s.debitoTotal)}</td>
+              <td style="color:var(--muted);">${brl(s.faturaPaga)}</td>
               <td style="font-weight:600;">${brl(s.totalOut)}</td>
+              <td style="color:var(--cred-fg);">${brl(s.creditoMes)}</td>
               <td style="font-weight:500;color:${dColor};">${s.delta >= 0 ? '+' : ''}${brl(s.delta)}</td>
               <td style="font-weight:700;color:${rColor};">${brl(s.endReserve)}</td>
             </tr>
@@ -1053,13 +937,14 @@
         const name = document.getElementById('new-name').value.trim();
         if (!name) return;
         const group = document.getElementById('new-group').value;
+        const pay = group === 'fatura' ? 'fatura' : document.getElementById('new-pay').value;
         const val = parseFloat(document.getElementById('new-val').value) || 0;
         const repeat = document.getElementById('new-repeat').checked;
         const key = 'custom_' + Date.now();
         const endIdx = repeat ? 11 : state.selected;
 
         for (let m = state.selected; m <= endIdx; m++) {
-          state.months[m].items.push({ id: `m${m}_${key}`, key, group, name, val, active: true });
+          state.months[m].items.push({ id: `m${m}_${key}`, key, group, pay, name, val, active: true });
         }
         e.target.reset();
         document.getElementById('new-val').value = '0';
@@ -1074,20 +959,14 @@
         if (!confirmReset) {
           confirmReset = true;
           resetBtn.textContent = 'Confirmar?';
-          setTimeout(() => {
-            confirmReset = false;
-            resetBtn.textContent = 'Resetar';
-          }, 3000);
+          setTimeout(() => { confirmReset = false; resetBtn.textContent = 'Resetar'; }, 3000);
           return;
         }
         confirmReset = false;
         resetBtn.textContent = 'Resetar';
         setSyncStatus('saving', 'Restaurando...');
         try {
-          const res = await fetch(`${API_BASE}/api/reset`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
+          const res = await fetch(`${API_BASE}/api/reset`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
           if (!res.ok) throw new Error();
           const data = await res.json();
           state = data.state;
@@ -1100,7 +979,6 @@
         }
       });
 
-      // Auto-login if saved password exists on this device
       (async () => {
         const savedPass = sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY);
         if (!savedPass) return;
