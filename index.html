@@ -194,6 +194,12 @@
       color: var(--ok-fg);
     }
     .goal-text { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+    .pay-filter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .pay-filter button { display:grid; gap:4px; padding:10px 3px; border-radius:12px; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+    .pay-filter strong { font-size:clamp(12px, 3.2vw, 16px); }
+    .pay-filter [data-pay="debito"]:not(.active) strong { color:var(--deb-fg); }
+    .pay-filter [data-pay="credito"]:not(.active) strong { color:var(--cred-fg); }
+    .pay-note { color:var(--muted); font-size:12px; margin:6px 0 0; }
     .cat-bar {
       display: flex;
       align-items: center;
@@ -418,6 +424,14 @@
         </div>
       </form>
 
+      <div>
+        <div id="pay-filter" class="pay-filter" role="group" aria-label="Filtrar por forma de pagamento">
+          <button type="button" class="cat-pill" data-pay="all">Todos<strong class="tabular"></strong></button>
+          <button type="button" class="cat-pill" data-pay="debito">Débito<strong class="tabular"></strong></button>
+          <button type="button" class="cat-pill" data-pay="credito">Crédito<strong class="tabular"></strong></button>
+        </div>
+        <p class="pay-note">Totais dos lançamentos ativos do mês e da categoria, sem a fatura.</p>
+      </div>
       <!-- Category Filter Bar -->
       <div id="cat-bar" class="cat-bar" aria-label="Filtrar por categoria"></div>
       <div id="filter-summary" class="filter-summary hidden"></div>
@@ -531,6 +545,22 @@
       let saveTimer = null;
       let confirmReset = false;
 
+      let activePayFilter = 'all';
+      function paymentOf(it) {
+        if (it.group === 'fatura' || it.pay === 'fatura') return 'fatura';
+        return it.pay === 'credito' ? 'credito' : 'debito';
+      }
+      function matchesFilters(it) {
+        const pay = paymentOf(it);
+        if (pay === 'fatura') return activePayFilter === 'all' && activeCatFilter === 'all';
+        return (activePayFilter === 'all' || activePayFilter === pay) && itemMatchesCat(it, activeCatFilter);
+      }
+      const payButtons = document.querySelectorAll('#pay-filter button');
+      payButtons.forEach(btn => btn.addEventListener('click', () => {
+        activePayFilter = btn.dataset.pay;
+        renderMonthView();
+      }));
+
       function itemMatchesCat(it, filter) {
         if (filter === 'all') return true;
         if (filter === 'comida') return it.cat === 'mercado' || it.cat === 'delivery';
@@ -545,18 +575,29 @@
         const sumBox = document.getElementById('filter-summary');
 
         const totals = {};
+        const byPay = { debito: 0, credito: 0 };
         let budgetTotal = 0;
         for (const it of m.items) {
-          if (!it.active || it.group === 'fatura' || it.pay === 'fatura') continue;
+          const pay = paymentOf(it);
+          if (!it.active || pay === 'fatura') continue;
           const v = Number(it.val) || 0;
+          if (itemMatchesCat(it, activeCatFilter)) byPay[pay] += v;
+          if (activePayFilter !== 'all' && activePayFilter !== pay) continue;
           const c = it.cat || 'outros';
           totals[c] = (totals[c] || 0) + v;
           budgetTotal += v;
         }
+        byPay.all = byPay.debito + byPay.credito;
+        payButtons.forEach(btn => {
+          const selected = activePayFilter === btn.dataset.pay;
+          btn.classList.toggle('active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+          btn.querySelector('strong').textContent = brl(byPay[btn.dataset.pay]);
+        });
         const comidaTotal = (totals.mercado || 0) + (totals.delivery || 0);
 
         const pills = [
-          { id: 'all', label: 'Todos', sum: null },
+          { id: 'all', label: 'Todas as categorias', sum: null },
           { id: 'comida', label: '🍽️ Toda Comida', sum: comidaTotal },
           ...CATEGORIES.filter(c => (totals[c.id] || 0) > 0 || activeCatFilter === c.id)
             .map(c => ({ id: c.id, label: c.label, sum: totals[c.id] || 0 }))
@@ -579,10 +620,7 @@
         if (activeCatFilter === 'all') {
           sumBox.classList.add('hidden');
         } else {
-          const filteredItems = m.items.filter(it => it.active && it.group !== 'fatura' && it.pay !== 'fatura' && itemMatchesCat(it, activeCatFilter));
-          const fSum = filteredItems.reduce((a, x) => a + (Number(x.val) || 0), 0);
-          const fDeb = filteredItems.filter(x => x.pay !== 'credito').reduce((a, x) => a + (Number(x.val) || 0), 0);
-          const fCred = filteredItems.filter(x => x.pay === 'credito').reduce((a, x) => a + (Number(x.val) || 0), 0);
+          const fSum = byPay[activePayFilter];
           const pct = budgetTotal > 0 ? ((fSum / budgetTotal) * 100).toFixed(1).replace('.', ',') : '0,0';
           const pillMeta = pills.find(p => p.id === activeCatFilter);
           sumBox.classList.remove('hidden');
@@ -590,9 +628,9 @@
             <div>
               <strong>${pillMeta ? pillMeta.label : activeCatFilter}:</strong>
               <strong class="tabular">${brl(fSum)}</strong>
-              <span style="color:var(--muted);"> (${pct}% do mês · Débito ${brl(fDeb)} · Crédito ${brl(fCred)})</span>
+              <span style="color:var(--muted);"> (${pct}% do total ${activePayFilter === 'all' ? 'do mês' : activePayFilter === 'credito' ? 'no crédito' : 'no débito'})</span>
             </div>
-            <button type="button" id="btn-clear-cat" class="btn" style="padding:4px 9px;font-size:11.5px;">Limpar filtro</button>
+            <button type="button" id="btn-clear-cat" class="btn" style="padding:4px 9px;font-size:11.5px;">Limpar categoria</button>
           `;
           document.getElementById('btn-clear-cat').addEventListener('click', () => {
             activeCatFilter = 'all';
@@ -714,10 +752,10 @@
           for (const it of m.items) {
             if (!it.active) continue;
             const v = Number(it.val) || 0;
-            if (it.group === 'fatura' || it.pay === 'fatura') {
+            if (paymentOf(it) === 'fatura') {
               faturaBase += v;
               grpDeb.fatura += v;
-            } else if (it.pay === 'credito') {
+            } else if (paymentOf(it) === 'credito') {
               creditoMes += v;
               if (grpCred[it.group] !== undefined) grpCred[it.group] += v;
             } else {
@@ -838,12 +876,12 @@
         for (const id of ['p1', 'fixas', 'p2']) {
           const el = document.querySelector(`[data-grp-sub="${id}"]`);
           if (!el) continue;
-          if (activeCatFilter === 'all') {
+          if (activeCatFilter === 'all' && activePayFilter === 'all') {
             const d = s.grpDeb[id] || 0;
             const c = s.grpCred[id] || 0;
             el.innerHTML = `<span>Déb <strong style="color:var(--fg)">${brl(d)}</strong></span><span>Créd <strong style="color:var(--cred-fg)">${brl(c)}</strong></span>`;
           } else {
-            const subItems = state.months[idx].items.filter(it => it.active && it.group === id && itemMatchesCat(it, activeCatFilter));
+            const subItems = state.months[idx].items.filter(it => it.active && it.group === id && matchesFilters(it));
             const subTot = subItems.reduce((a, x) => a + (Number(x.val) || 0), 0);
             el.innerHTML = `<span>Filtrado: <strong style="color:var(--fg)">${brl(subTot)}</strong></span>`;
           }
@@ -898,9 +936,8 @@
         let html = '';
 
         for (const id of GROUP_IDS) {
-          if (activeCatFilter !== 'all' && id === 'fatura') continue;
-          const rows = m.items.filter(it => it.group === id && itemMatchesCat(it, activeCatFilter));
-          const showAutoPrev = activeCatFilter === 'all' && id === 'fatura' && idx > 0 && s.creditFromPrev > 0;
+          const rows = m.items.filter(it => it.group === id && matchesFilters(it));
+          const showAutoPrev = activePayFilter === 'all' && activeCatFilter === 'all' && id === 'fatura' && idx > 0 && s.creditFromPrev > 0;
           if (!rows.length && !showAutoPrev) continue;
 
           html += `
@@ -946,7 +983,7 @@
           `;
         }
 
-        if (!html) html = `<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">Nenhum gasto neste mês.</div>`;
+        if (!html) html = `<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">${activePayFilter === 'all' && activeCatFilter === 'all' ? 'Nenhum gasto neste mês.' : 'Nenhum lançamento para esses filtros neste mês.'}</div>`;
         box.innerHTML = html;
         updateMonthSummary(summaries);
 
@@ -998,9 +1035,7 @@
           if (payBtn) {
             payBtn.addEventListener('click', () => {
               item.pay = item.pay === 'credito' ? 'debito' : 'credito';
-              payBtn.textContent = item.pay === 'credito' ? 'Crédito' : 'Débito';
-              payBtn.className = 'pay-badge ' + (item.pay === 'credito' ? 'pay-credito' : 'pay-debito') + ' btn-pay';
-              updateMonthSummary(computeYear());
+              renderMonthView();
               scheduleSave();
               toast(item.pay === 'credito' ? `"${item.name}" → Crédito (vai p/ próx. mês)` : `"${item.name}" → Débito (sai neste mês)`);
             });
